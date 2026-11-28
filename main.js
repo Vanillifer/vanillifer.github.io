@@ -5,7 +5,56 @@ hero.image = 'https://img.itch.zone/aW1nLzMwNzYzNTgwLnBuZw==/original/SYBv5C.png
 hero.video = root + hero.video;
 const start = 1.25;
 
+function youtubeTrailer(isPreview = false) {
+  const videoId = 'TE3M-76yghQ';
+  const params = new URLSearchParams({ playsinline: '1' });
+  if (isPreview) {
+    for (const [key, value] of Object.entries({
+      autoplay: '1', mute: '1', controls: '0', disablekb: '1', loop: '1', playlist: videoId
+    })) params.set(key, value);
+  }
+  const player = el('iframe');
+  player.title = 'Pulled Apart gameplay trailer';
+  player.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?' + params;
+  player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  player.allowFullscreen = true;
+  player.referrerPolicy = 'strict-origin-when-cross-origin';
+  return player;
+}
+
+function trailerCard(project, card) {
+  const frame = media(project);
+  frame.classList.add('trailer-card');
+  const hover = matchMedia('(any-hover: hover) and (prefers-reduced-motion: no-preference)');
+  let player;
+
+  function stopPreview() {
+    player?.remove();
+    player = undefined;
+  }
+
+  card.addEventListener('pointerenter', event => {
+    if (!hover.matches || event.pointerType === 'touch' || player) return;
+    player = youtubeTrailer(true);
+    player.tabIndex = -1;
+    player.setAttribute('aria-hidden', 'true');
+    player.addEventListener('load', event => event.currentTarget.classList.add('loaded'), { once: true });
+    frame.append(player);
+  });
+  card.addEventListener('pointerleave', stopPreview);
+  hover.addEventListener('change', stopPreview);
+  return frame;
+}
+
+function detailMedia(project) {
+  if (project.id !== 'pulled-apart') return media(project);
+  const frame = el('div', 'media trailer-detail');
+  frame.append(youtubeTrailer());
+  return frame;
+}
+
 function cardMedia(p, card) {
+  if (p.id === 'pulled-apart') return trailerCard(p, card);
   if (p !== hero) return media(p);
   const frame = el('div', 'media card-media');
   const poster = el('img');
@@ -69,7 +118,7 @@ function facts(project = hero) {
   return list;
 }
 
-const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};function media(p){const m=el('div','media');if(p.video){const v=el('video');v.src=p.video+(p===hero?'#t=0.65':'');v.muted=true;v.loop=true;v.playsInline=true;v.preload='none';if(p.image)v.poster=p.image;m.append(v)}else if(p.image){const i=el('img');i.src=p.image;i.alt=p.name;i.loading='lazy';m.append(i)}else{const a=el('div','art');a.style.setProperty('--tone',p.tone);a.append(el('span','',p.name.split(' ').map(s=>s[0]).join('')));m.append(a,el('span','placeholder','PROJECT MEDIA TO BE ADDED'))}return m}function tags(p){const t=el('div','tags');p.tags.forEach(x=>{const isSourceLink=x==='C++'&&p.sourceFiles&&document.querySelector('#detail');const tag=el(isSourceLink?'a':'span','',x);if(isSourceLink){tag.href='#source-code';tag.setAttribute('aria-label','C++ - view source code');}t.append(tag)});return t}const grid=document.querySelector('#projects-grid');if(grid){for(const p of projects.filter(project => project.showOnHome !== false)){const a=el('a','project'+(p.featured?' featured':''));a.href='project.html?id='+encodeURIComponent(p.id);a.dataset.type=p.type;const b=el('div','body');b.append(el('div','eyebrow',p.id==='pulled-apart'?'Unreal / Local Co-op':p.type+' / Gameplay & Technology'),el('h3','',p.name),el('p','',p.summary),tags(p));const f=el('div','foot');f.append((p===hero||p.id==="pulled-apart")?facts(p):el('span','',p.role),el('span','arrow','View project ?'));b.append(f);a.append(cardMedia(p,a),b);grid.append(a)}document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));grid.querySelectorAll('.project').forEach(a=>a.hidden=b.dataset.filter!=='All'&&a.dataset.type!==b.dataset.filter)}))}const detail=document.querySelector('#detail');if(detail){const p=projects.find(x=>x.id===new URLSearchParams(location.search).get('id'));if(!p){detail.append(el('h1','','Project not found'))}else{document.title=p.name+' | Jennifer Borgny';detail.append(el('h1','',p.name),(p===hero||p.id==="pulled-apart")?facts(p):el('div','eyebrow',p.role),el('p','lead',p.summary),tags(p),media(p),el('h2','','Technical focus'));const list=el('ul');if(p.id==='pulled-apart'){renderPulledApart(p)}else{p.details.forEach(x=>list.append(el('li','',x)));detail.append(list,el('p','','Additional project documentation and gameplay media will be added.'));}const v=detail.querySelector('video');if(v)v.controls=true}}
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};function media(p){const m=el('div','media');if(p.video){const v=el('video');v.src=p.video+(p===hero?'#t=0.65':'');v.muted=true;v.loop=true;v.playsInline=true;v.preload='none';if(p.image)v.poster=p.image;m.append(v)}else if(p.image){const i=el('img');i.src=p.image;i.alt=p.name;i.loading='lazy';m.append(i)}else{const a=el('div','art');a.style.setProperty('--tone',p.tone);a.append(el('span','',p.name.split(' ').map(s=>s[0]).join('')));m.append(a,el('span','placeholder','PROJECT MEDIA TO BE ADDED'))}return m}function tags(p){const t=el('div','tags');p.tags.forEach(x=>{const isSourceLink=x==='C++'&&p.sourceFiles&&document.querySelector('#detail');const tag=el(isSourceLink?'a':'span','',x);if(isSourceLink){tag.href='#source-code';tag.setAttribute('aria-label','C++ - view source code');}t.append(tag)});return t}const grid=document.querySelector('#projects-grid');if(grid){for(const p of projects.filter(project => project.showOnHome !== false)){const a=el('a','project'+(p.featured?' featured':''));a.href='project.html?id='+encodeURIComponent(p.id);a.dataset.type=p.type;const b=el('div','body');b.append(el('div','eyebrow',p.id==='pulled-apart'?'Unreal / Local Co-op':p.type+' / Gameplay & Technology'),el('h3','',p.name),el('p','',p.summary),tags(p));const f=el('div','foot');f.append((p===hero||p.id==="pulled-apart")?facts(p):el('span','',p.role),el('span','arrow','View project ?'));b.append(f);a.append(cardMedia(p,a),b);grid.append(a)}document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));grid.querySelectorAll('.project').forEach(a=>a.hidden=b.dataset.filter!=='All'&&a.dataset.type!==b.dataset.filter)}))}const detail=document.querySelector('#detail');if(detail){const p=projects.find(x=>x.id===new URLSearchParams(location.search).get('id'));if(!p){detail.append(el('h1','','Project not found'))}else{document.title=p.name+' | Jennifer Borgny';detail.append(el('h1','',p.name),(p===hero||p.id==="pulled-apart")?facts(p):el('div','eyebrow',p.role),el('p','lead',p.summary),tags(p),detailMedia(p),el('h2','','Technical focus'));const list=el('ul');if(p.id==='pulled-apart'){renderPulledApart(p)}else{p.details.forEach(x=>list.append(el('li','',x)));detail.append(list,el('p','','Additional project documentation and gameplay media will be added.'));}const v=detail.querySelector('video');if(v)v.controls=true}}
 
 const heroesProject = projects.find(project => project.id === 'heroes-of-the-depth');
 if (detail && heroesProject && new URLSearchParams(location.search).get('id') === heroesProject.id) {
