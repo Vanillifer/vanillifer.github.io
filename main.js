@@ -205,6 +205,28 @@ function renderPulledApart(project) {
   for (const [title, copy] of project.details) {
     const section = el('section', 'pulled-section');
     section.append(el('h3', '', title), el('p', '', copy));
+    if (title === 'Shared character controller') {
+      const gallery = el('div', 'blueprint-gallery');
+      for (const [name, heading, caption] of [["mouse-left-arm","Mouse input and the left arm","Mouse coordinates are deprojected into world space. The target is constrained in the puppet’s local space, then smoothed with VInterp To."],["gamepad-right-arm","Gamepad input and the right arm","The stick’s two axes move the right arm target along the puppet’s right and up directions, scaled by movement speed and frame delta."],["arm-two-bone-ik","Hand targets and Two Bone IK","The Animation Blueprint reads the arm control points from the pawn. Separate Two Bone IK nodes use the hand targets to pose both arms."]]) {
+        const figure = el('figure');
+        const url = 'assets/images/pulled-apart/' + name + '.png';
+        const link = el('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.setAttribute('aria-label', 'Open full-size Blueprint: ' + heading);
+        const image = el('img');
+        image.src = url;
+        image.alt = heading + ' Blueprint graph';
+        image.loading = 'lazy';
+        link.append(image);
+        const description = el('figcaption');
+        description.append(el('strong', '', heading), el('p', '', caption));
+        figure.append(link, description);
+        gallery.append(figure);
+      }
+      section.append(gallery);
+    }
     detail.append(section);
   }
 }
