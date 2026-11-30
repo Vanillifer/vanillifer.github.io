@@ -1,12 +1,13 @@
 projects.push({"id":"pulled-apart","name":"Pulled Apart","type":"Unreal","tags":["Unreal Engine","Blueprints","Perforce"],"role":"Gameplay Programmer � Team of 12 � 7 weeks","summary":"Two players share one living rag doll. Each controls an arm and a leg on one side of its body, and together they must navigate obstacles and escape a witch's hut before she catches them.","image":"https://i.ytimg.com/vi/TE3M-76yghQ/hqdefault.jpg","tone":"#6b5845","details":[["Shared character controller","I worked on the character controller with the lead programmer, focusing on the upper body. I built the Blueprint controls for independent arm movement: one player moves the left arm with the mouse, while the other moves the right arm with the gamepad's right stick. Both inputs control limbs on the same character."],["Layered music and gameplay triggers","I built a music manager in Blueprints to support a dynamic score with multiple layers. I worked with the composers and designers, set up trigger volumes for in-game effects, and helped debug and improve other gameplay systems."],["Getting the core controls ready for release","Integrating both players' inputs into one character controller took repeated testing and iteration with the lead programmer. We focused on getting shared limb control working for the release. Grabbing objects and climbing were planned extensions that stayed out of the seven-week build."]]});
+projects.push({"id":"evillution","name":"Evillution","type":"Unity","tags":["Unity","C#","Android","Perforce","GitHub"],"trailerId":"5x8C3_6Tf6M","image":"https://i.ytimg.com/vi/5x8C3_6Tf6M/hqdefault.jpg","summary":"Play as a mad scientist who brews potions for a monster companion and tests their effects in turn-based battles. Changing the order of the same ingredients can change the potion you brew."});
 const root = "";
 const hero = projects.find(p => p.id === 'heroes-of-the-depth');
 hero.image = 'https://img.itch.zone/aW1nLzMwNzYzNTgwLnBuZw==/original/SYBv5C.png';
 hero.video = root + hero.video;
 const start = 1.25;
 
-function youtubeTrailer(isPreview = false) {
-  const videoId = 'TE3M-76yghQ';
+function youtubeTrailer(project, isPreview = false) {
+  const videoId = project.trailerId ?? 'TE3M-76yghQ';
   const params = new URLSearchParams({ playsinline: '1' });
   if (isPreview) {
     for (const [key, value] of Object.entries({
@@ -14,7 +15,7 @@ function youtubeTrailer(isPreview = false) {
     })) params.set(key, value);
   }
   const player = el('iframe');
-  player.title = 'Pulled Apart gameplay trailer';
+  player.title = project.name + ' gameplay trailer';
   player.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?' + params;
   player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   player.allowFullscreen = true;
@@ -35,7 +36,7 @@ function trailerCard(project, card) {
 
   card.addEventListener('pointerenter', event => {
     if (!hover.matches || event.pointerType === 'touch' || player) return;
-    player = youtubeTrailer(true);
+    player = youtubeTrailer(project, true);
     player.tabIndex = -1;
     player.setAttribute('aria-hidden', 'true');
     player.addEventListener('load', event => event.currentTarget.classList.add('loaded'), { once: true });
@@ -47,14 +48,14 @@ function trailerCard(project, card) {
 }
 
 function detailMedia(project) {
-  if (project.id !== 'pulled-apart') return media(project);
+  if (project.id !== 'pulled-apart' && !project.trailerId) return media(project);
   const frame = el('div', 'media trailer-detail');
-  frame.append(youtubeTrailer());
+  frame.append(youtubeTrailer(project));
   return frame;
 }
 
 function cardMedia(p, card) {
-  if (p.id === 'pulled-apart') return trailerCard(p, card);
+  if (p.id === 'pulled-apart' || p.trailerId) return trailerCard(p, card);
   if (p !== hero) return media(p);
   const frame = el('div', 'media card-media');
   const poster = el('img');
@@ -118,7 +119,7 @@ function facts(project = hero) {
   return list;
 }
 
-const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};function media(p){const m=el('div','media');if(p.video){const v=el('video');v.src=p.video+(p===hero?'#t=0.65':'');v.muted=true;v.loop=true;v.playsInline=true;v.preload='none';if(p.image)v.poster=p.image;m.append(v)}else if(p.image){const i=el('img');i.src=p.image;i.alt=p.name;i.loading='lazy';m.append(i)}else{const a=el('div','art');a.style.setProperty('--tone',p.tone);a.append(el('span','',p.name.split(' ').map(s=>s[0]).join('')));m.append(a,el('span','placeholder','PROJECT MEDIA TO BE ADDED'))}return m}function tags(p){const t=el('div','tags');p.tags.forEach(x=>{const isSourceLink=x==='C++'&&p.sourceFiles&&document.querySelector('#detail');const tag=el(isSourceLink?'a':'span','',x);if(isSourceLink){tag.href='#source-code';tag.setAttribute('aria-label','C++ - view source code');}t.append(tag)});return t}const grid=document.querySelector('#projects-grid');if(grid){for(const p of projects.filter(project => project.showOnHome !== false)){const a=el('a','project'+(p.featured?' featured':''));a.href='project.html?id='+encodeURIComponent(p.id);a.dataset.type=p.type;const b=el('div','body');b.append(el('div','eyebrow',p.id==='pulled-apart'?'Unreal / Local Co-op':p.type+' / Gameplay & Technology'),el('h3','',p.name),el('p','',p.summary),tags(p));const f=el('div','foot');f.append((p===hero||p.id==="pulled-apart")?facts(p):el('span','',p.role),el('span','project-cta','View project'));b.append(f);a.append(cardMedia(p,a),b);grid.append(a)}document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));grid.querySelectorAll('.project').forEach(a=>a.hidden=b.dataset.filter!=='All'&&a.dataset.type!==b.dataset.filter)}))}const detail=document.querySelector('#detail');if(detail){const p=projects.find(x=>x.id===new URLSearchParams(location.search).get('id'));if(!p){detail.append(el('h1','','Project not found'))}else{document.title=p.name+' | Jennifer Borgny';detail.append(el('h1','',p.name),(p===hero||p.id==="pulled-apart")?facts(p):el('div','eyebrow',p.role),el('p','lead',p.summary),tags(p),detailMedia(p),el('h2','','Technical focus'));const list=el('ul');if(p.id==='pulled-apart'){renderPulledApart(p)}else{p.details.forEach(x=>list.append(el('li','',x)));detail.append(list,el('p','','Additional project documentation and gameplay media will be added.'));}const v=detail.querySelector('video');if(v)v.controls=true}}
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};function media(p){const m=el('div','media');if(p.video){const v=el('video');v.src=p.video+(p===hero?'#t=0.65':'');v.muted=true;v.loop=true;v.playsInline=true;v.preload='none';if(p.image)v.poster=p.image;m.append(v)}else if(p.image){const i=el('img');i.src=p.image;i.alt=p.name;i.loading='lazy';m.append(i)}else{const a=el('div','art');a.style.setProperty('--tone',p.tone);a.append(el('span','',p.name.split(' ').map(s=>s[0]).join('')));m.append(a,el('span','placeholder','PROJECT MEDIA TO BE ADDED'))}return m}function tags(p){const t=el('div','tags');p.tags.forEach(x=>{const isSourceLink=x==='C++'&&p.sourceFiles&&document.querySelector('#detail');const tag=el(isSourceLink?'a':'span','',x);if(isSourceLink){tag.href='#source-code';tag.setAttribute('aria-label','C++ - view source code');}t.append(tag)});return t}const grid=document.querySelector('#projects-grid');if(grid){for(const p of projects.filter(project => project.showOnHome !== false)){const a=el('a','project'+(p.featured?' featured':''));a.href='project.html?id='+encodeURIComponent(p.id);a.dataset.type=p.type;const b=el('div','body');b.append(el('div','eyebrow',p.sectionLabel??(p.id==='pulled-apart'?'Unreal / Local Co-op':p.type+' / Gameplay & Technology')),el('h3','',p.name),el('p','',p.summary),tags(p));const f=el('div','foot');f.append((p===hero||p.id==="pulled-apart"||p.id==="evillution")?facts(p):el('span','',p.role),el('span','project-cta','View project'));b.append(f);a.append(cardMedia(p,a),b);grid.append(a)}document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));grid.querySelectorAll('.project').forEach(a=>a.hidden=b.dataset.filter!=='All'&&a.dataset.type!==b.dataset.filter)}))}const detail=document.querySelector('#detail');if(detail){const p=projects.find(x=>x.id===new URLSearchParams(location.search).get('id'));if(!p){detail.append(el('h1','','Project not found'))}else{document.title=p.name+' | Jennifer Borgny';detail.append(el('h1','',p.name),(p===hero||p.id==="pulled-apart"||p.id==="evillution")?facts(p):el('div','eyebrow',p.role),el('p','lead',p.summary),tags(p),detailMedia(p),el('h2','','Technical focus'));const list=el('ul');if(p.id==='evillution'){renderEvillution()}else if(p.id==='pulled-apart'){renderPulledApart(p)}else{p.details.forEach(x=>list.append(el('li','',x)));detail.append(list,el('p','','Additional project documentation and gameplay media will be added.'));}const v=detail.querySelector('video');if(v)v.controls=true}}
 
 const heroesProject = projects.find(project => project.id === 'heroes-of-the-depth');
 if (detail && heroesProject && new URLSearchParams(location.search).get('id') === heroesProject.id) {
@@ -209,7 +210,7 @@ function renderPulledApart(project) {
       const gallery = el('div', 'blueprint-gallery');
       for (const [name, heading, caption] of [["mouse-left-arm","Mouse input and the left arm","Mouse coordinates are deprojected into world space. The target is constrained in the puppet’s local space, then smoothed with VInterp To."],["gamepad-right-arm","Gamepad input and the right arm","The stick’s two axes move the right arm target along the puppet’s right and up directions, scaled by movement speed and frame delta."],["arm-two-bone-ik","Hand targets and Two Bone IK","The Animation Blueprint reads the arm control points from the pawn. Separate Two Bone IK nodes use the hand targets to pose both arms."]]) {
         const figure = el('figure');
-        const url = 'assets/images/pulled-apart/' + name + '.png';
+        const url = root + 'assets/images/pulled-apart/' + name + '.png';
         const link = el('a');
         link.href = url;
         link.target = '_blank';
@@ -229,5 +230,47 @@ function renderPulledApart(project) {
     }
     detail.append(section);
   }
+}
+
+
+
+function renderEvillution() {
+  detail.classList.add('pulled-detail');
+  const links = el('div', 'pulled-links');
+  for (const [label, url] of [
+    ['Download on itch.io', 'https://futuregames.itch.io/evillution'],
+    ['Watch the official trailer', 'https://www.youtube.com/watch?v=5x8C3_6Tf6M']
+  ]) {
+    const link = el('a', 'btn', label);
+    link.href = url;
+    links.append(link);
+  }
+  detail.querySelector('.tags').after(links);
+  const sections = [
+    ['My contribution', 'As one of two programmers on a 12-person team, I built the systems that connect ingredient pickups, inventory, and potion brewing. We started development in Perforce and moved to GitHub during the seven-week project.'],
+    ['Inventory and item persistence', 'I used ScriptableObjects for shared item definitions, runtime instances for individual items, and MonoBehaviours for their scene representations. A central database maps stable item IDs to definitions so saved items can be resolved when the inventory loads.'],
+    ['Order-dependent brewing', 'I built the cauldron to record ingredients in insertion order. The first ingredient supplies the main keyword and the second supplies the base keyword. The recipe map uses that ordered pair to determine the potion effect. When the cauldron reported too few ingredients despite a populated UI, I traced the mismatch to validation reading the wrong container data and refactored it to use the cauldron’s recorded sequence.'],
+    ['Touch interaction prototype', 'I used raycasts and world projection to drag ingredients in 3D while preserving height and offset. In the potion-use prototype I verified that raycasts hit the intended player or enemy and applied the effect. The visual drag preview for inventory potions remained unfinished in my implementation.'],
+  ];
+  for (const [title, copy] of sections) {
+    const section = el('section', 'pulled-section');
+    section.append(el('h3', '', title), el('p', '', copy));
+    detail.append(section);
+  }
+  const demo = el('section', 'pulled-section');
+  demo.append(el('h2', '', 'Brewing System Breakdown'),
+    el('p', '', 'The development demo covers ingredient pickup, recipe matching, and naming the brewed potion.'));
+  const code = el('details', 'source-file');
+  code.append(el('summary', '', 'View C# implementation'),
+    el('p', '', 'Selected excerpts from the project source showing the cauldron sequence and recipe lookup.'));
+  for (const excerpt of [{"name":"CauldronContents.cs","caption":"AddIngredients records stable item IDs in insertion order.","snippet":"public IReadOnlyList<string> Sequence => sequence;\n\npublic bool AddIngredients(string StableId)\n{\n    if (sequence.Count >= maxIngredients)\n    {\n        Debug.Log(\"[Cauldron] Full (2 ingredients already)!\");\n        return false;\n    }\n\n    sequence.Add(StableId);\n    Debug.Log($\"[Cauldron] Added: {StableId}.Count={sequence.Count}\");\n    return true;\n}"},{"name":"PotionBrewingSystem.cs","caption":"TryBrew reads the ingredients as an ordered pair and looks up the resulting effect.","snippet":"var mainKey = mainIng.mainKeyword;\nvar baseKey = baseIng.baseKeyword;\n\nbrewedVariantKey = $\"{mainKey}_{baseKey}\";\n\n\nbool found = recipeMap.TryGet(mainKey, baseKey, out var entry);\nif (!found)\n{\n    Debug.Log($\"[BREW] No recipe for {mainKey} + {baseKey}. Brewing failed potion.\");\n    effectType = PotionEffectType.Fail;\n}\nelse\n{\n    effectType = entry.effectType;\n}"},{"name":"PotionRecipeSO.cs","caption":"TryGet looks up the ordered pair of recipe keywords.","snippet":"public bool TryGet(MainKeyword mainKey, BaseKeyword baseKey, out Entry entry)\n{\n    if (lookup == null)\n        OnEnable();\n    return lookup.TryGetValue((mainKey, baseKey), out entry);\n}"}]) {
+    const pre = el('pre');
+    pre.tabIndex = 0;
+    pre.setAttribute('aria-label', excerpt.name + ' code excerpt');
+    pre.append(el('code', 'language-csharp', excerpt.snippet));
+    code.append(el('h3', '', excerpt.name), el('p', '', excerpt.caption), pre);
+  }
+  demo.append(code);
+  detail.append(demo);
 }
 

@@ -53,3 +53,5 @@
 .project:hover .project-cta,.project:focus-visible .project-cta{background:#8bafc41c;border-color:var(--accent)}
 
 .blueprint-gallery{display:grid;gap:20px;margin:22px 0 8px}.blueprint-gallery figure{margin:0}.blueprint-gallery a{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden}.blueprint-gallery a:hover{border-color:var(--accent)}.blueprint-gallery img{display:block;width:100%;height:auto}.blueprint-gallery figcaption{margin-top:8px}.blueprint-gallery p{margin:3px 0 0}
+
+.pulled-section .source-file{margin-top:20px}
