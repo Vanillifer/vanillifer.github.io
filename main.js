@@ -258,8 +258,26 @@ function renderEvillution() {
     detail.append(section);
   }
   const demo = el('section', 'pulled-section');
-  demo.append(el('h2', '', 'Brewing System Breakdown'),
-    el('p', '', 'The development demo covers ingredient pickup, recipe matching, and naming the brewed potion.'));
+  const video = el('video', 'ev-demo');
+  video.src = 'assets/videos/evillution-brewing-demo.mp4';
+  video.preload = 'metadata';
+  video.controls = true;
+  video.playsInline = true;
+  video.setAttribute('aria-label', 'Evillution brewing system development demo');
+  demo.append(el('h2', '', 'Brewing System Demo'),
+    el('p', '', 'Recorded in the Unity Editor for the design team. The clip shows ingredient pickup and inventory, brewing a potion, and renaming the result.'),
+    video);
+  const jumpLinks = el('div', 'pulled-links');
+  for (const [label, seconds] of [['0:00 Pickup & inventory', 0], ['0:17 Recipe & brewing', 17], ['0:40 Rename potion', 40]]) {
+    const button = el('button', 'btn', label);
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      video.currentTime = seconds;
+      video.play().catch(() => {});
+    });
+    jumpLinks.append(button);
+  }
+  demo.append(jumpLinks);
   const code = el('details', 'source-file');
   code.append(el('summary', '', 'View C# implementation'),
     el('p', '', 'Selected excerpts from the project source showing the cauldron sequence and recipe lookup.'));
